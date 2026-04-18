@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Client API Books</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+
+<h1>📚 API BOOKS CLIENT</h1>
+
+<!-- GET DATA -->
+<h2>Daftar Buku</h2>
+<button onclick="getBooks()">Load Books</button>
+<ul id="list"></ul>
+
+<hr>
+
+<!-- TAMBAH DATA -->
+<h2>Tambah Buku</h2>
+<input type="text" id="title" placeholder="Title"><br><br>
+<input type="text" id="author" placeholder="Author"><br><br>
+<input type="number" id="year" placeholder="Year"><br><br>
+<button onclick="addBook()">Tambah</button>
+
+<hr>
+
+<!-- UPDATE DATA -->
+<h2>Update Buku (ID = 1)</h2>
+<button onclick="updateBook()">Update Buku ID 1</button>
+
+<script>
+
+const baseURL = "http://127.0.0.1:8000/api/books";
+
+// GET
+function getBooks() {
+    axios.get(baseURL)
+    .then(res => {
+        let data = res.data.data;
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.forEach(book => {
+            let li = document.createElement("li");
+            li.innerText = book.id + " - " + book.title + " (" + book.author + ")";
+            list.appendChild(li);
+        });
+    })
+    .catch(err => {
+        alert("Error GET: " + err);
+    });
+}
+
+// POST
+function addBook() {
+    axios.post(baseURL, {
+        title: document.getElementById("title").value,
+        author: document.getElementById("author").value,
+        year: document.getElementById("year").value
+    })
+    .then(res => {
+        alert("Berhasil tambah!");
+        getBooks();
+    })
+    .catch(err => {
+        alert("Error POST: " + JSON.stringify(err.response.data));
+    });
+}
+
+// UPDATE
+function updateBook() {
+    axios.put(baseURL + "/1", {
+        title: "Updated Title",
+        author: "Updated Author",
+        year: 2025
+    })
+    .then(res => {
+        alert("Berhasil update!");
+        getBooks();
+    })
+    .catch(err => {
+        alert("Error UPDATE: " + err);
+    });
+}
+
+</script>
+
+</body>
+</html>

@@ -7,34 +7,68 @@ use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // GET ALL
     public function index()
     {
-        return response()->json(Book::all());
+        return response()->json([
+            'status' => 'success',
+            'data' => Book::all()
+        ]);
     }
 
+    // STORE (CREATE + VALIDASI)
     public function store(Request $request)
     {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'year' => 'required|integer',
+        ]);
+
         $book = Book::create($request->all());
-        return response()->json($book);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Book created',
+            'data' => $book
+        ], 201);
     }
 
+    // SHOW
     public function show(Book $book)
     {
-        return response()->json($book);
+        return response()->json([
+            'status' => 'success',
+            'data' => $book
+        ]);
     }
 
+    // UPDATE (VALIDASI)
     public function update(Request $request, Book $book)
     {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'author' => 'required|string|max:255',
+            'year' => 'required|integer',
+        ]);
+
         $book->update($request->all());
-        return response()->json($book);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Book updated',
+            'data' => $book
+        ]);
     }
 
+    // DELETE
     public function destroy(Book $book)
     {
         $book->delete();
-        return response()->json(['message' => 'Deleted']);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Book deleted'
+        ]);
     }
 }
